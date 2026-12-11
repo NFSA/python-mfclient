@@ -1604,17 +1604,38 @@ class _MFResponse(object):
                 content_length = int(self._http_header_fields['Content-Length'])
                 idx = content_type.find('charset=')
                 encoding = None if idx == -1 else content_type[idx + 8:]
-                content = ''
+
+                content = b''
+                
                 while True:
                     data = sock.recv(BUFFER_SIZE)
                     content += data
-                    if data == '' or len(content) >= content_length:
+                
+                    if data == b'' or len(content) >= content_length:
                         break
-                    if encoding is not None:
-                        content = content.decode(encoding)
+                
+                if encoding is not None:
+                    content = content.decode(encoding)
+                else:
+                    content = content.decode('utf-8', errors='replace')
+                
                 raise ExHttpResponse(
-                    'Invalid HTTP/' + self._http_version + ' response: ' + self._http_status_code + ' ' +
-                    self._http_status_message + '. Content: ' + content)
+                    'Invalid HTTP/' + self._http_version + ' response: ' +
+                    self._http_status_code + ' ' +
+                    self._http_status_message + '. Content: ' + content
+                )
+                
+                # content = ''
+                # while True:
+                #     data = sock.recv(BUFFER_SIZE)
+                #     content += data
+                #     if data == '' or len(content) >= content_length:
+                #         break
+                #     if encoding is not None:
+                #         content = content.decode(encoding)
+                # raise ExHttpResponse(
+                #     'Invalid HTTP/' + self._http_version + ' response: ' + self._http_status_code + ' ' +
+                #     self._http_status_message + '. Content: ' + content)
             else:
                 # Error without content/message
                 raise ExHttpResponse(
